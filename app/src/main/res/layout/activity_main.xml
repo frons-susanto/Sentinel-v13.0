@@ -1,221 +1,419 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#121212"
-    android:padding="6dp">
+    android:background="@color/bg_dark"
+    tools:context=".MainActivity">
 
-    <!-- ═══ STATUS BAR (2 baris) ═══ -->
-    <LinearLayout
-        android:id="@+id/layoutStatus"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="#1E1E1E"
-        android:padding="4dp"
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/bg_panel"
+        android:elevation="4dp"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:title="Sentinel-X V12.0"
+        app:titleTextColor="@color/text_primary" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:scrollbars="vertical"
+        app:layout_constraintBottom_toTopOf="@id/bottomInputContainer"
+        app:layout_constraintTop_toBottomOf="@id/toolbar">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEmergencyClose"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:backgroundTint="@color/red_danger"
+                android:text="EMERGENCY FLASH CLOSE"
+                android:textColor="@color/white"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:cornerRadius="8dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStartAutonomous"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:backgroundTint="@color/holo_green_dark"
+                android:text="MULAI OTONOM 24/7 (V12.0)"
+                android:textColor="@color/white"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:cornerRadius="8dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:orientation="horizontal"
+                android:weightSum="2">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.SentinelX.TextInputLayout"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:hint="Strategi">
+
+                    <AutoCompleteTextView
+                        android:id="@+id/autoCompleteStrategy"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="none"
+                        android:text="Hedging"
+                        android:textColor="@color/text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.SentinelX.TextInputLayout"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:hint="Mode Eksekusi">
+
+                    <AutoCompleteTextView
+                        android:id="@+id/autoCompleteMode"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="none"
+                        android:text="Tetap (MT5)"
+                        android:textColor="@color/text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
 
             <TextView
-                android:id="@+id/tvAiStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="DASHBOARD METRIK"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:orientation="horizontal"
+                android:weightSum="4">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:background="@color/bg_panel"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="WR"
+                        android:textColor="@color/text_hint"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/tvWR"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--"
+                        android:textColor="@color/green_success"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:layout_weight="1"
+                    android:background="@color/bg_panel"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="TRADES"
+                        android:textColor="@color/text_hint"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/tvTrades"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--"
+                        android:textColor="@color/text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:layout_weight="1"
+                    android:background="@color/bg_panel"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="DD"
+                        android:textColor="@color/text_hint"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/tvDD"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--"
+                        android:textColor="@color/red_danger"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:background="@color/bg_panel"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="PF"
+                        android:textColor="@color/text_hint"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/tvPF"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--"
+                        android:textColor="@color/cyan_accent"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="AI ENGINE STATUS"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:orientation="horizontal"
+                android:weightSum="4">
+
+                <TextView
+                    android:id="@+id/tvRegime"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:background="@color/bg_panel_alt"
+                    android:gravity="center"
+                    android:padding="10dp"
+                    android:text="Regime: --"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvEmotion"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:layout_weight="1"
+                    android:background="@color/bg_panel_alt"
+                    android:gravity="center"
+                    android:padding="10dp"
+                    android:text="Emotion: --"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvConsensus"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:layout_weight="1"
+                    android:background="@color/bg_panel_alt"
+                    android:gravity="center"
+                    android:padding="10dp"
+                    android:text="Consensus: --"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvActive"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:background="@color/bg_panel_alt"
+                    android:gravity="center"
+                    android:padding="10dp"
+                    android:text="Active: --"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="SYSTEM LOG"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="150dp"
+                android:background="@color/bg_command"
+                android:padding="12dp">
+
+                <TextView
+                    android:id="@+id/tvLogConsole"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:lineSpacingExtra="4dp"
+                    android:text="System initialized...\nRL Policy loaded\nML Pattern: Model tidak ada, pakai Rule-Based\nSymbols loaded: 6 (active: XAUUSD)"
+                    android:textColor="@color/green_success"
+                    android:textSize="11sp" />
+            </ScrollView>
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/bottomInputContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/bg_panel"
+        android:elevation="8dp"
+        android:orientation="vertical"
+        android:padding="12dp"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <LinearLayout
+            android:id="@+id/quickActionContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:orientation="horizontal"
+            android:weightSum="4">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBalance"
+                style="@style/Widget.SentinelX.QuickActionButton"
+                android:layout_marginEnd="4dp"
+                android:backgroundTint="#607D8B"
+                android:text="SALDO" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPositions"
+                style="@style/Widget.SentinelX.QuickActionButton"
+                android:layout_marginStart="2dp"
+                android:layout_marginEnd="2dp"
+                android:backgroundTint="@color/orange_alert"
+                android:text="POSISI" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnProfit"
+                style="@style/Widget.SentinelX.QuickActionButton"
+                android:layout_marginStart="2dp"
+                android:layout_marginEnd="2dp"
+                android:backgroundTint="@color/green_success"
+                android:text="PROFIT" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStats"
+                style="@style/Widget.SentinelX.QuickActionButton"
+                android:layout_marginStart="4dp"
+                android:backgroundTint="@color/blue_info"
+                android:text="STATS" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/ivAttachedPreview"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginBottom="8dp"
+            android:contentDescription="Pratinjau lampiran"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.SentinelX.TextInputLayout"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="SNTL: IDLE"
-                android:textColor="#00E676"
-                android:textStyle="bold"
-                android:textSize="11sp"
-                android:maxLines="1"
-                android:ellipsize="end"/>
+                android:hint="Perintah (NLP)...">
 
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/switchVoiceConfirm"
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etCommandNLP"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionSend"
+                    android:inputType="text"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_hint" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSendCommand"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="&#128266;"
-                android:textColor="#FFFFFF"
-                android:textSize="10sp"/>
-        </LinearLayout>
-
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <Button android:id="@+id/btnVoiceCommand" android:layout_width="34dp" android:layout_height="30dp" android:text="&#127908;" android:textSize="11sp" android:padding="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:backgroundTint="#9C27B0" android:layout_marginEnd="3dp"/>
-                <Button android:id="@+id/btnTrainingMode" android:layout_width="34dp" android:layout_height="30dp" android:text="&#127919;" android:textSize="11sp" android:padding="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:backgroundTint="#2196F3" android:layout_marginEnd="3dp"/>
-                <Button android:id="@+id/btnBrokerDashboard" android:layout_width="34dp" android:layout_height="30dp" android:text="&#127974;" android:textSize="11sp" android:padding="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:backgroundTint="#FF9800" android:layout_marginEnd="3dp"/>
-                <Button android:id="@+id/btnMarketSleep" android:layout_width="34dp" android:layout_height="30dp" android:text="&#9728;&#65039;" android:textSize="11sp" android:padding="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:backgroundTint="#9E9E9E" android:layout_marginEnd="3dp"/>
-                <Button android:id="@+id/btnManualProfile" android:layout_width="34dp" android:layout_height="30dp" android:text="&#128104;&#8205;&#128187;" android:textSize="11sp" android:padding="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:backgroundTint="#673AB7" android:layout_marginEnd="3dp"/>
-                <Button android:id="@+id/btnManualRecord" android:layout_width="34dp" android:layout_height="30dp" android:text="&#128211;" android:textSize="11sp" android:padding="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:backgroundTint="#FF5722" android:layout_marginEnd="3dp"/>
-                <Button android:id="@+id/btnSymbolManager" android:layout_width="34dp" android:layout_height="30dp" android:text="&#128177;" android:textSize="11sp" android:padding="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:backgroundTint="#00BCD4" android:layout_marginEnd="3dp"/>
-                <Button android:id="@+id/btnSettings" android:layout_width="34dp" android:layout_height="30dp" android:text="&#9881;&#65039;" android:textSize="11sp" android:padding="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:backgroundTint="#607D8B"/>
-            </LinearLayout>
-        </HorizontalScrollView>
-    </LinearLayout>
-
-    <!-- ═══ EMERGENCY ═══ -->
-    <Button
-        android:id="@+id/btnEmergencyStop"
-        android:layout_width="0dp"
-        android:layout_height="38dp"
-        android:layout_marginTop="4dp"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:backgroundTint="#D32F2F"
-        android:text="&#128721; EMERGENCY FLASH CLOSE"
-        android:textColor="#FFFFFF"
-        android:textStyle="bold"
-        android:textSize="11sp"
-        app:layout_constraintTop_toBottomOf="@id/layoutStatus"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
-
-    <!-- ═══ START/STOP ═══ -->
-    <Button
-        android:id="@+id/btnToggleService"
-        android:layout_width="0dp"
-        android:layout_height="38dp"
-        android:layout_marginTop="4dp"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:backgroundTint="#00796B"
-        android:text="Mulai Otonom 24/7 (V12.0)"
-        android:textColor="#FFFFFF"
-        android:textSize="11sp"
-        app:layout_constraintTop_toBottomOf="@id/btnEmergencyStop"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
-
-    <!-- ═══ STRATEGY + AKSI ═══ -->
-    <LinearLayout
-        android:id="@+id/layoutSpinners"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        app:layout_constraintTop_toBottomOf="@id/btnToggleService"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <Spinner android:id="@+id/spinnerStrategy" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:backgroundTint="#00E676"/>
-        <Button android:id="@+id/btnNewStrategy" android:layout_width="32dp" android:layout_height="32dp" android:text="+" android:textSize="14sp" android:padding="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:backgroundTint="#4CAF50" android:layout_marginStart="2dp"/>
-        <Button android:id="@+id/btnBacktest" android:layout_width="32dp" android:layout_height="32dp" android:text="&#128300;" android:textSize="12sp" android:padding="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:backgroundTint="#7C4DFF" android:layout_marginStart="2dp"/>
-        <Button android:id="@+id/btnAnalytics" android:layout_width="32dp" android:layout_height="32dp" android:text="&#128200;" android:textSize="12sp" android:padding="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:backgroundTint="#2196F3" android:layout_marginStart="2dp"/>
-        <Button android:id="@+id/btnTuning" android:layout_width="32dp" android:layout_height="32dp" android:text="&#127899;&#65039;" android:textSize="12sp" android:padding="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:backgroundTint="#FF9800" android:layout_marginStart="2dp"/>
-        <Button android:id="@+id/btnPatternStats" android:layout_width="32dp" android:layout_height="32dp" android:text="&#127919;" android:textSize="12sp" android:padding="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:backgroundTint="#E91E63" android:layout_marginStart="2dp"/>
-        <Button android:id="@+id/btnTrainingData" android:layout_width="32dp" android:layout_height="32dp" android:text="&#129504;" android:textSize="12sp" android:padding="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:backgroundTint="#673AB7" android:layout_marginStart="2dp"/>
-    </LinearLayout>
-
-    <!-- ═══ LOT MODE ═══ -->
-    <Spinner android:id="@+id/spinnerLotMode" android:layout_width="0dp" android:layout_height="32dp" android:layout_marginTop="2dp" android:backgroundTint="#00E676" app:layout_constraintTop_toBottomOf="@id/layoutSpinners" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"/>
-
-    <!-- ═══ ADVISORY ═══ -->
-    <LinearLayout
-        android:id="@+id/panelAdvisory"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:background="#332A00"
-        android:orientation="vertical"
-        android:padding="4dp"
-        android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/spinnerLotMode"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <TextView android:id="@+id/tvAdvisoryMsg" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="&#128737;&#65039; AI ADVISORY: -" android:textColor="#FFEB3B" android:textSize="10sp" android:textStyle="bold"/>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="2dp">
-            <Button android:id="@+id/btnPauseExec" android:layout_width="0dp" android:layout_height="28dp" android:layout_weight="1" android:text="&#9208;&#65039; Tahan" android:textSize="9sp" android:insetTop="0dp" android:insetBottom="0dp" android:minHeight="0dp" android:backgroundTint="#9E9E9E"/>
-            <Button android:id="@+id/btnForceExec" android:layout_width="0dp" android:layout_height="28dp" android:layout_weight="1" android:text="&#9888;&#65039; Paksa" android:textSize="9sp" android:layout_marginStart="2dp" android:insetTop="0dp" android:insetBottom="0dp" android:minHeight="0dp" android:backgroundTint="#D32F2F"/>
-        </LinearLayout>
-    </LinearLayout>
-
-    <!-- ═══ DASHBOARD ═══ -->
-    <LinearLayout
-        android:id="@+id/panelDashboard"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:background="#15152A"
-        android:orientation="vertical"
-        android:padding="4dp"
-        app:layout_constraintTop_toBottomOf="@id/panelAdvisory"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="&#128202; DASHBOARD" android:textColor="#00E676" android:textSize="9sp" android:textStyle="bold"/>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="2dp" android:background="#0F0F1E" android:padding="2dp">
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="WR" android:textColor="#757575" android:textSize="8sp"/><TextView android:id="@+id/tvDashWR" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--" android:textColor="#00E676" android:textSize="11sp" android:textStyle="bold"/></LinearLayout>
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TRADES" android:textColor="#757575" android:textSize="8sp"/><TextView android:id="@+id/tvDashTrades" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--" android:textColor="#FFEB3B" android:textSize="11sp" android:textStyle="bold"/></LinearLayout>
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DD" android:textColor="#757575" android:textSize="8sp"/><TextView android:id="@+id/tvDashDD" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--" android:textColor="#F44336" android:textSize="11sp" android:textStyle="bold"/></LinearLayout>
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="PF" android:textColor="#757575" android:textSize="8sp"/><TextView android:id="@+id/tvDashPF" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--" android:textColor="#00BCD4" android:textSize="11sp" android:textStyle="bold"/></LinearLayout>
-        </LinearLayout>
-
-        <TextView android:id="@+id/tvDashRegime" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="&#127754; Regime: --" android:textColor="#B3B3B3" android:textSize="9sp" android:layout_marginTop="2dp"/>
-        <TextView android:id="@+id/tvDashEmotion" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="&#127917; Emotion: --" android:textColor="#B3B3B3" android:textSize="9sp"/>
-        <TextView android:id="@+id/tvDashConsensus" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="&#128499;&#65039; Consensus: --" android:textColor="#B3B3B3" android:textSize="9sp"/>
-        <TextView android:id="@+id/tvDashStrategy" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="&#9878;&#65039; Active: --" android:textColor="#B3B3B3" android:textSize="9sp"/>
-    </LinearLayout>
-
-    <!-- ═══ LOG ═══ -->
-    <ScrollView
-        android:id="@+id/scrollLog"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="4dp"
-        android:background="#0F0F1E"
-        app:layout_constraintTop_toBottomOf="@id/panelDashboard"
-        app:layout_constraintBottom_toTopOf="@id/layoutCommandInput"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <TextView android:id="@+id/tvLiveLog" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="4dp" android:text="[Ready] Sentinel X V12.0" android:textColor="#B3B3B3" android:fontFamily="monospace" android:textSize="9sp"/>
-    </ScrollView>
-
-    <!-- ═══ COMMAND INPUT ═══ -->
-    <LinearLayout
-        android:id="@+id/layoutCommandInput"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="#1A1A1A"
-        android:padding="3dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <ImageView android:id="@+id/ivAttachedPreview" android:layout_width="60dp" android:layout_height="60dp" android:visibility="gone" android:scaleType="centerCrop" android:layout_marginBottom="2dp" android:background="#000000" android:contentDescription="Pratinjau lampiran"/>
-
-        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none" android:layout_marginBottom="2dp">
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
-                <Button android:id="@+id/btnQuickStatus" android:layout_width="wrap_content" android:layout_height="26dp" android:text="&#128202; Status" android:textSize="8sp" android:insetTop="0dp" android:insetBottom="0dp" android:minHeight="0dp" android:backgroundTint="#455A64"/>
-                <Button android:id="@+id/btnQuickPause" android:layout_width="wrap_content" android:layout_height="26dp" android:text="&#9208;&#65039; Tahan" android:textSize="8sp" android:layout_marginStart="3dp" android:insetTop="0dp" android:insetBottom="0dp" android:minHeight="0dp" android:backgroundTint="#F57C00"/>
-                <Button android:id="@+id/btnQuickResume" android:layout_width="wrap_content" android:layout_height="26dp" android:text="&#9654;&#65039; Lanjut" android:textSize="8sp" android:layout_marginStart="3dp" android:insetTop="0dp" android:insetBottom="0dp" android:minHeight="0dp" android:backgroundTint="#388E3C"/>
-                <Button android:id="@+id/btnQuickAnalyze" android:layout_width="wrap_content" android:layout_height="26dp" android:text="&#128269; Analisis" android:textSize="8sp" android:layout_marginStart="3dp" android:insetTop="0dp" android:insetBottom="0dp" android:minHeight="0dp" android:backgroundTint="#1976D2"/>
-            </LinearLayout>
-        </HorizontalScrollView>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-            <Button android:id="@+id/btnAttachImage" android:layout_width="34dp" android:layout_height="34dp" android:text="&#128206;" android:textSize="12sp" android:padding="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:backgroundTint="#546E7A"/>
-            <EditText android:id="@+id/etCommandInput" android:layout_width="0dp" android:layout_height="34dp" android:layout_weight="1" android:layout_marginStart="3dp" android:hint="&#128172; Perintah (NLP)..." android:textColor="#FFFFFF" android:textColorHint="#757575" android:textSize="10sp" android:backgroundTint="#2C2C2C" android:paddingStart="6dp" android:paddingEnd="6dp" android:inputType="text" android:imeOptions="actionSend" android:maxLines="1"/>
-            <Button android:id="@+id/btnSendCommand" android:layout_width="wrap_content" android:layout_height="34dp" android:text="Kirim" android:textSize="10sp" android:layout_marginStart="3dp" android:insetTop="0dp" android:insetBottom="0dp" android:minHeight="0dp" android:backgroundTint="#4CAF50"/>
+                android:layout_height="56dp"
+                android:layout_marginStart="8dp"
+                android:backgroundTint="@color/holo_purple"
+                android:text="KIRIM"
+                android:textColor="@color/white"
+                app:cornerRadius="8dp" />
         </LinearLayout>
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
