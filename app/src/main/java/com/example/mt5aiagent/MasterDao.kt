@@ -10,12 +10,16 @@ import androidx.room.Update
 @Dao
 interface MasterDao {
 
-    // ═══ STRATEGY CONFIG & ADAPTIVE WEIGHT ═══
+    // ═══════════════════════════════════════════════════════════
+    // STRATEGY CONFIG & ADAPTIVE WEIGHT
+    // Dipakai: MainActivity, HybridOrchestrator, AdaptiveWeightEngine,
+    //          StrategyEditorDialog, TuningDialog, BacktestDialog
+    // ═══════════════════════════════════════════════════════════
     @Query("SELECT * FROM strategy_configs")
     suspend fun getAllStrategies(): List<StrategyConfig>
 
-    @Query("SELECT * FROM training_examples WHERE isActive = 1")
-    suspend fun getActiveDirectives(): List<TrainingExample>
+    @Query("SELECT * FROM strategy_configs WHERE enabled = 1")
+    suspend fun getActiveDirectives(): List<StrategyConfig>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertStrategy(strategy: StrategyConfig)
@@ -29,11 +33,15 @@ interface MasterDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertWeightHistory(history: WeightHistory)
 
-    // ═══ TRADE MEMORY (TABEL V2) ═══
+    // ═══════════════════════════════════════════════════════════
+    // TRADE MEMORY (trade_memory_v2)
+    // Dipakai: MainActivity, TradeOutcomeTracker, TrailingStopTracker,
+    //          EntryQualityTracker, AnalyticsDashboardDialog, ReportExporter
+    // ═══════════════════════════════════════════════════════════
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTradeMemory(trade: TradeMemory): Long
 
-    @Query("SELECT * FROM trade_memory_v2 WHERE closedAt IS NULL ORDER BY timestamp ASC")
+    @Query("SELECT * FROM trade_memory_v2 WHERE closedAt IS NULL")
     suspend fun getUnclosedTrades(): List<TradeMemory>
 
     @Query("SELECT * FROM trade_memory_v2 WHERE closedAt IS NOT NULL ORDER BY timestamp DESC LIMIT :limit")
@@ -51,19 +59,19 @@ interface MasterDao {
     @Query("DELETE FROM trade_memory_v2 WHERE closedAt < :cutoffTimestamp")
     suspend fun deleteOldClosedTrades(cutoffTimestamp: Long): Int
 
-    // ═══ MANUAL TRADE OBSERVATIONS ═══
+    // ═══════════════════════════════════════════════════════════
+    // MANUAL TRADE OBSERVATIONS
+    // Dipakai: ManualTradeMonitor, ManualTradeDashboardDialog,
+    //          MainActivity, ReportExporter, BehavioralPatternDeriver
+    // ═══════════════════════════════════════════════════════════
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertManualObservation(obs: ManualTradeObservation): Long
 
-    // FIX: ORDER BY wajib — MainActivity memakai .lastOrNull() untuk observasi terbaru
-    @Query("SELECT * FROM manual_trade_observations WHERE outcome IS NULL ORDER BY timestamp ASC")
+    @Query("SELECT * FROM manual_trade_observations WHERE outcome IS NULL")
     suspend fun getOpenManualObservations(): List<ManualTradeObservation>
 
     @Query("SELECT * FROM manual_trade_observations WHERE outcome IS NOT NULL ORDER BY timestamp DESC LIMIT :limit")
     suspend fun getClosedManualObservations(limit: Int): List<ManualTradeObservation>
-
-    @Query("SELECT * FROM manual_trade_observations ORDER BY timestamp DESC LIMIT :limit")
-    suspend fun getAllManualObservations(limit: Int): List<ManualTradeObservation>
 
     @Query("SELECT * FROM manual_trade_observations WHERE id = :id")
     suspend fun getManualObservationById(id: Long): ManualTradeObservation?
@@ -77,10 +85,12 @@ interface MasterDao {
     @Query("UPDATE manual_trade_observations SET outcome = :outcome, pnlPoints = :pnl, closePrice = :closePrice, closeTime = :closeTime, durationMinutes = :duration WHERE id = :id")
     suspend fun updateManualObservationOutcome(id: Long, outcome: String, pnl: Int, closePrice: Double, closeTime: Long, duration: Int)
 
-    @Query("DELETE FROM manual_trade_observations WHERE closeTime < :cutoffTimestamp")
-    suspend fun deleteOldManualObservations(cutoffTimestamp: Long): Int
-
-    // ═══ TRAINING DATA & RULES ═══
+    // ═══════════════════════════════════════════════════════════
+    // TRAINING DATA & RULES
+    // Dipakai: TrainingDataManager, MainActivity, GuardianSafetyEngine (via list),
+    //          HybridOrchestrator, ManualTradeMonitor, AnalyticsDashboardDialog,
+    //          BehavioralPatternDeriver, ReportExporter, TrainingDataDialog
+    // ═══════════════════════════════════════════════════════════
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTrainingExample(example: TrainingExample)
 
@@ -96,6 +106,13 @@ interface MasterDao {
     @Query("UPDATE training_examples SET timesUsedInTrades = timesUsedInTrades + 1, lastUsedTimestamp = :timestamp WHERE id = :id")
     suspend fun updateExampleStats(id: Long, timestamp: Long)
 
+    // ✅ V2 (ADITIF): catat win/loss + usage + effectivenessRate per example.
+    //    Dipanggil TrainingDataManager.recordTradeOutcome() per-id.
+    //    Murni @Query — tidak mengubah skema, tidak perlu migrasi.
+    //    CASE mencegah division-by-zero; RHS memakai nilai kolom pra-update (SQLite).
+    @Query("UPDATE training_examples SET winCount = winCount + :winDelta, lossCount = lossCount + :lossDelta, timesUsedInTrades = timesUsedInTrades + 1, lastUsedTimestamp = :timestamp, effectivenessRate = CASE WHEN (winCount + :winDelta + lossCount + :lossDelta) > 0 THEN CAST(winCount + :winDelta AS REAL) / (winCount + :winDelta + lossCount + :lossDelta) ELSE 0 END WHERE id = :id")
+    suspend fun recordExampleOutcome(id: Long, winDelta: Int, lossDelta: Int, timestamp: Long)
+
     @Query("SELECT * FROM training_examples WHERE isActive = 1 AND (description LIKE '%' || :pattern || '%' OR title LIKE '%' || :pattern || '%') LIMIT 50")
     suspend fun findRelevantExamples(pattern: String): List<TrainingExample>
 
@@ -108,7 +125,10 @@ interface MasterDao {
     @Query("DELETE FROM behavioral_rules WHERE enabled = 0")
     suspend fun clearInactiveBehavioralRules(): Int
 
-    // ═══ BROKER & SYMBOL CONFIG ═══
+    // ═══════════════════════════════════════════════════════════
+    // BROKER & SYMBOL CONFIG
+    // Dipakai: MainActivity, SymbolManager, ManualTradeMonitor, BrokerPresets flow
+    // ═══════════════════════════════════════════════════════════
     @Query("SELECT * FROM brokers")
     suspend fun getAllBrokers(): List<BrokerConfig>
 
@@ -136,7 +156,9 @@ interface MasterDao {
     @Query("UPDATE symbol_configs SET isActive = :isActive WHERE symbolName = :symbolName")
     suspend fun updateSymbolActive(symbolName: String, isActive: Boolean)
 
-    // ═══ ANALYTICS ═══
+    // ═══════════════════════════════════════════════════════════
+    // ANALYTICS
+    // ═══════════════════════════════════════════════════════════
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAnalyticsSnapshot(snapshot: AnalyticsSnapshot)
 }
