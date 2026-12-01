@@ -35,22 +35,25 @@ class VoiceCommandListener(private val context: Context) {
     private var isListening = false
     private var lastPartialText = ""
 
-    companion object {
-        private val LOT_REGEX = Regex("""lot\s+([\d.]+)""", RegexOption.IGNORE_CASE)
-        private val SL_REGEX = Regex("""sl\s+(\d+)""", RegexOption.IGNORE_CASE)
-        private val TP_REGEX = Regex("""tp\s+(\d+)""", RegexOption.IGNORE_CASE)
-    }
-
     init {
         try {
             speechRecognizer = SpeechRecognizer.createSpeechRecognizer(context)
             speechRecognizer?.setRecognitionListener(object : RecognitionListener {
-                override fun onReadyForSpeech(params: Bundle?) { isListening = true; isListeningFlow.value = true }
+                override fun onReadyForSpeech(params: Bundle?) {
+                    isListening = true
+                    isListeningFlow.value = true
+                }
                 override fun onBeginningOfSpeech() { }
                 override fun onRmsChanged(rmsdB: Float) { }
                 override fun onBufferReceived(buffer: ByteArray?) { }
-                override fun onEndOfSpeech() { isListening = false; isListeningFlow.value = false }
-                override fun onError(error: Int) { isListening = false; isListeningFlow.value = false }
+                override fun onEndOfSpeech() {
+                    isListening = false
+                    isListeningFlow.value = false
+                }
+                override fun onError(error: Int) {
+                    isListening = false
+                    isListeningFlow.value = false
+                }
                 override fun onResults(results: Bundle?) {
                     val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     val text = matches?.firstOrNull() ?: ""
@@ -98,57 +101,44 @@ class VoiceCommandListener(private val context: Context) {
         } catch (_: Exception) { }
     }
 
-    fun clearCommand() { try { onCommand.tryEmit(null) } catch (_: Exception) { } }
+    fun clearCommand() {
+        try { onCommand.tryEmit(null) } catch (_: Exception) { }
+    }
 
     fun destroy() {
-        try { speechRecognizer?.destroy(); speechRecognizer = null } catch (_: Exception) { }
-        isListening = false
-        isListeningFlow.value = false
+        try {
+            speechRecognizer?.destroy()
+            speechRecognizer = null
+        } catch (_: Exception) { }
     }
 
     private fun parseComplexCommand(text: String) {
-        val lower = text.lowercase(Locale.ROOT).trim()
+        val lower = text.lowercase().trim()
         val commands = mutableListOf<VoiceCommand>()
 
-        // ═══ PRIORITAS 1: perintah paksa eksplisit ═══
-        // Regex terpisah — pola greedy sebelumnya menelan lot/sl/tp sehingga
-        // order terkirim tanpa Stop Loss dan Take Profit.
-        val isForceIntent = lower.contains("sekarang") || lower.contains("force") || lower.contains("langsung")
-        if (isForceIntent) {
-            val wantBuy = lower.contains("buy") || lower.contains("beli")
-            val wantSell = lower.contains("sell") || lower.contains("jual")
-            if (wantBuy != wantSell) {
-                val lot = LOT_REGEX.find(lower)?.groupValues?.getOrNull(1)?.takeIf { it.isNotBlank() }
-                val sl = SL_REGEX.find(lower)?.groupValues?.getOrNull(1)?.toIntOrNull()
-                val tp = TP_REGEX.find(lower)?.groupValues?.getOrNull(1)?.toIntOrNull()
-                onCommand.tryEmit(VoiceCommand.ForceDecision(if (wantBuy) "BUY" else "SELL", lot, sl, tp))
-                return
-            }
-        }
-
-        // ═══ PRIORITAS 2: penjelasan / alasan owner ═══
         val reasonKeywords = listOf("alasan saya", "karena saya lihat", "sebab saya", "karena ada", "alasannya", "penjelasan saya", "menurut saya")
         val isReason = reasonKeywords.any { lower.contains(it) }
         val isLongExplanation = text.split(" ").size > 12
+
         if (isReason || (isLongExplanation && !lower.contains("perintah") && !lower.contains("analisis"))) {
             onCommand.tryEmit(VoiceCommand.ComplexExplanation(text))
             return
         }
 
-        // ═══ PRIORITAS 3: pertanyaan ═══
         val questionKeywords = listOf("kenapa", "mengapa", "bagaimana", "apa itu", "jelaskan", "tolong jelaskan", "apa alasan")
         val isQuestion = questionKeywords.any { lower.contains(it) } || lower.endsWith("?")
+
         if (isQuestion) {
             onCommand.tryEmit(VoiceCommand.ComplexCommand(text))
             return
         }
 
-        // ═══ PRIORITAS 4: perintah majemuk ═══
         val hasMultiConnector = lower.contains(" dan ") && (
             lower.contains("aktifkan") || lower.contains("matikan") ||
             lower.contains("ganti") || lower.contains("tahan") ||
             lower.contains("lanjut") || lower.contains("buy") || lower.contains("sell")
         )
+
         if (hasMultiConnector) {
             val parts = text.split(Regex("\\s+dan\\s+", RegexOption.IGNORE_CASE))
             for (part in parts) parseSingleCommand(part.trim(), commands)
@@ -158,9 +148,27 @@ class VoiceCommandListener(private val context: Context) {
             }
         }
 
-        // ═══ PRIORITAS 5: toggle setting ═══
+        val forceBuyMatch = Regex("""(buy|beli).*(?:lot\s+([\d.]+))?.*?(?:sl\s+(\d+))?.*?(?:tp\s+(\d+))?""", RegexOption.IGNORE_CASE).find(lower)
+        val forceSellMatch = Regex("""(sell|jual).*(?:lot\s+([\d.]+))?.*?(?:sl\s+(\d+))?.*?(?:tp\s+(\d+))?""", RegexOption.IGNORE_CASE).find(lower)
+
+        if (forceBuyMatch != null && (lower.contains("sekarang") || lower.contains("force") || lower.contains("langsung"))) {
+            val lot = forceBuyMatch.groupValues.getOrNull(2)?.takeIf { it.isNotBlank() }
+            val sl = forceBuyMatch.groupValues.getOrNull(3)?.toIntOrNull()
+            val tp = forceBuyMatch.groupValues.getOrNull(4)?.toIntOrNull()
+            onCommand.tryEmit(VoiceCommand.ForceDecision("BUY", lot, sl, tp))
+            return
+        }
+
+        if (forceSellMatch != null && (lower.contains("sekarang") || lower.contains("force") || lower.contains("langsung"))) {
+            val lot = forceSellMatch.groupValues.getOrNull(2)?.takeIf { it.isNotBlank() }
+            val sl = forceSellMatch.groupValues.getOrNull(3)?.toIntOrNull()
+            val tp = forceSellMatch.groupValues.getOrNull(4)?.toIntOrNull()
+            onCommand.tryEmit(VoiceCommand.ForceDecision("SELL", lot, sl, tp))
+            return
+        }
+
         if (lower.contains("aktifkan") || lower.contains("matikan") || lower.contains("nyalakan") || lower.contains("nonaktifkan")) {
-            val enabled = !(lower.contains("matikan") || lower.contains("nonaktifkan"))
+            val enabled = lower.contains("aktifkan") || lower.contains("nyalakan")
             val setting = when {
                 lower.contains("trap") -> "TRAP_BLOCK"
                 lower.contains("sleep") || lower.contains("tidur") -> "MARKET_SLEEP"
@@ -174,7 +182,6 @@ class VoiceCommandListener(private val context: Context) {
             }
         }
 
-        // ═══ PRIORITAS 6: pertanyaan status ═══
         if (lower.contains("status") || lower.contains("kondisi") || lower.contains("performa") || lower.contains("win rate")) {
             onCommand.tryEmit(VoiceCommand.QueryStatus(text))
             return
@@ -186,7 +193,7 @@ class VoiceCommandListener(private val context: Context) {
     }
 
     private fun parseSingleCommand(text: String, out: MutableList<VoiceCommand>) {
-        val lower = text.lowercase(Locale.ROOT)
+        val lower = text.lowercase()
         when {
             lower.contains("emergency") || lower.contains("darurat") -> out.add(VoiceCommand.EmergencyClose)
             lower.contains("tahan") || lower.contains("pause") -> out.add(VoiceCommand.PauseExecution)
@@ -197,15 +204,15 @@ class VoiceCommandListener(private val context: Context) {
                 if (name.isNotEmpty()) out.add(VoiceCommand.ChangeStrategy(name))
             }
             lower.contains("buy") || lower.contains("beli") -> {
-                val lot = LOT_REGEX.find(text)?.groupValues?.getOrNull(1)
-                val sl = SL_REGEX.find(text)?.groupValues?.getOrNull(1)?.toIntOrNull()
-                val tp = TP_REGEX.find(text)?.groupValues?.getOrNull(1)?.toIntOrNull()
+                val lot = Regex("""lot\s+([\d.]+)""", RegexOption.IGNORE_CASE).find(text)?.groupValues?.getOrNull(1)
+                val sl = Regex("""sl\s+(\d+)""", RegexOption.IGNORE_CASE).find(text)?.groupValues?.getOrNull(1)?.toIntOrNull()
+                val tp = Regex("""tp\s+(\d+)""", RegexOption.IGNORE_CASE).find(text)?.groupValues?.getOrNull(1)?.toIntOrNull()
                 out.add(VoiceCommand.ForceDecision("BUY", lot, sl, tp))
             }
             lower.contains("sell") || lower.contains("jual") -> {
-                val lot = LOT_REGEX.find(text)?.groupValues?.getOrNull(1)
-                val sl = SL_REGEX.find(text)?.groupValues?.getOrNull(1)?.toIntOrNull()
-                val tp = TP_REGEX.find(text)?.groupValues?.getOrNull(1)?.toIntOrNull()
+                val lot = Regex("""lot\s+([\d.]+)""", RegexOption.IGNORE_CASE).find(text)?.groupValues?.getOrNull(1)
+                val sl = Regex("""sl\s+(\d+)""", RegexOption.IGNORE_CASE).find(text)?.groupValues?.getOrNull(1)?.toIntOrNull()
+                val tp = Regex("""tp\s+(\d+)""", RegexOption.IGNORE_CASE).find(text)?.groupValues?.getOrNull(1)?.toIntOrNull()
                 out.add(VoiceCommand.ForceDecision("SELL", lot, sl, tp))
             }
         }
