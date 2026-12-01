@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
 
     defaults:
       run:
@@ -22,48 +22,83 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 1
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
-          cache: gradle
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
-          log-accepted-android-sdk-licenses: 'false'
+          cache: 'gradle'
 
       - name: Grant execute permission for gradlew
         run: |
-          if [ -f gradlew ]; then chmod +x gradlew; fi
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+          fi
+
+      - name: Clean build outputs
+        run: |
+          rm -rf build app/build
+          if [ -f gradlew ]; then
+            ./gradlew clean --no-daemon
+          else
+            gradle clean --no-daemon
+          fi
+
+      - name: Sanitize XML prolog and UTF-8 BOM in res
+        run: |
+          python3 - <<'EOF'
+          import pathlib
+          for p in pathlib.Path(".").rglob("res/**/*.xml"):
+              raw = p.read_bytes()
+              cleaned = raw.lstrip(b"\xef\xbb\xbf")
+              text = cleaned.decode("utf-8", errors="replace")
+              xml_idx = text.find("<?xml")
+              res_idx = text.find("<resources")
+              layout_candidates = [
+                  text.find("<androidx."),
+                  text.find("<LinearLayout"),
+                  text.find("<RelativeLayout"),
+                  text.find("<FrameLayout"),
+                  text.find("<ConstraintLayout"),
+                  text.find("<ScrollView"),
+                  text.find("<merge"),
+              ]
+              valid_starts = [i for i in ([xml_idx, res_idx] + layout_candidates) if i >= 0]
+              if valid_starts:
+                  first_pos = min(valid_starts)
+                  if first_pos > 0:
+                      text = text[first_pos:]
+              out_bytes = text.encode("utf-8")
+              if out_bytes != raw:
+                  p.write_bytes(out_bytes)
+                  print(f"Sanitized: {p}")
+          EOF
 
       - name: Build Debug APK
         env:
           GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8"
         run: |
           if [ -f gradlew ]; then
-            ./gradlew assembleDebug --no-daemon --build-cache --stacktrace
+            ./gradlew assembleDebug --no-daemon --stacktrace
           else
-            gradle assembleDebug --no-daemon --build-cache --stacktrace
+            gradle assembleDebug --no-daemon --stacktrace
           fi
 
       - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         if: success()
         with:
           name: SentinelX-Debug-APK
           path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
       - name: Upload build reports (on failure)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         if: failure()
         with:
           name: build-reports
