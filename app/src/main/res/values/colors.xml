@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#6200EE</color>
+    <color name="purple_700">#3700B3</color>
+    <color name="teal_200">#03DAC5</color>
+    <color name="teal_700">#018786</color>
+    <color name="holo_purple">#9C27B0</color>
+    <color name="holo_green_dark">#388E3C</color>
+    <color name="green_success">#00E676</color>
+    <color name="red_danger">#F44336</color>
+    <color name="orange_alert">#FF9800</color>
+    <color name="yellow_warning">#FFEB3B</color>
+    <color name="blue_info">#2196F3</color>
+    <color name="pink_pattern">#E91E63</color>
+    <color name="cyan_accent">#00BCD4</color>
+
+    <color name="bg_dark">#121212</color>
+    <color name="bg_panel">#0F0F1E</color>
+    <color name="bg_panel_alt">#1E1E1E</color>
+    <color name="bg_command">#1A1A1A</color>
+    <color name="bg_input">#2C2C2C</color>
+    <color name="bg_advisory">#332A00</color>
+
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#B3B3B3</color>
+    <color name="text_hint">#757575</color>
+    <color name="text_gray">#9E9E9E</color>
+
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="ic_launcher_background">#303030</color>
+
+    <color name="colorSurface">#1E1E1E</color>
+    <color name="colorOnSurface">#FFFFFF</color>
+    <color name="colorOnBackground">#FFFFFF</color>
+
+    <color name="spinner_bg">#2C2C2C</color>
+    <color name="dropdown_bg">#1E1E1E</color>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_padding">6dp</dimen>
+    <dimen name="card_margin">3dp</dimen>
+    <dimen name="card_padding">4dp</dimen>
+    <dimen name="button_height">38dp</dimen>
+    <dimen name="button_height_icon">34dp</dimen>
+    <dimen name="button_icon_size">12sp</dimen>
+    <dimen name="button_icon_width">34dp</dimen>
+    <dimen name="spinner_height">32dp</dimen>
+    <dimen name="spinner_height_strategy">36dp</dimen>
+    <dimen name="text_header">14sp</dimen>
+    <dimen name="text_section">12sp</dimen>
+    <dimen name="text_body">11sp</dimen>
+    <dimen name="text_small">9sp</dimen>
+    <dimen name="text_dashboard_value">11sp</dimen>
+    <dimen name="input_height">34dp</dimen>
+    <dimen name="log_text_size">9sp</dimen>
+    <dimen name="log_padding">4dp</dimen>
+</resources>

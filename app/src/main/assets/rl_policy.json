@@ -1,0 +1,37 @@
+{
+  "packageName": "net.metaquotes.metatrader5",
+  "actionKey": "EXECUTE_BUY",
+  "updatedAt": 1764037000000,
+  "steps": [
+    {
+      "stepOrder": 1,
+      "description": "Buka panel order",
+      "timeoutMs": 3000,
+      "candidates": [
+        {
+          "textMatchers": ["New order", "Order baru", "Trade"],
+          "viewId": "",
+          "relativeX": 0.85,
+          "relativeY": 0.12,
+          "successCount": 14,
+          "failCount": 0
+        }
+      ]
+    },
+    {
+      "stepOrder": 2,
+      "description": "Tekan tombol BUY",
+      "timeoutMs": 3000,
+      "candidates": [
+        {
+          "textMatchers": ["BUY", "Buy by Market", "Beli"],
+          "viewId": "",
+          "relativeX": 0.72,
+          "relativeY": 0.88,
+          "successCount": 19,
+          "failCount": 1
+        }
+      ]
+    }
+  ]
+}

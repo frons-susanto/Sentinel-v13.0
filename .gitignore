@@ -1,0 +1,26 @@
+# CodeAssist & IDE
+.platform/
+.idea/
+.vscode/
+*.iml
+
+# Gradle & Build
+.gradle/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# File Lokal (Jangan di-upload)
+local.properties
+
+# Keamanan (Sertifikat)
+*.jks
+*.keystore
+keystore.properties
+
+# OS
+.DS_Store
+Thumbs.db
+*.apk
+*.aab
