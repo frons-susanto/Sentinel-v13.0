@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Sentinel X</string>
-
+    <string name="app_name">Sentinel X</string>
     <string name="accessibility_label">Sentinel X Auto Trader</string>
-    <string name="accessibility_description">Sentinel X membaca layar aplikasi broker (MetaTrader 5 dan broker lain) untuk menampilkan harga dan posisi, mengeksekusi tombol atas perintah eksplisit Anda, serta merekam dan meniru pola trading manual Anda secara otomatis. Layanan ini tidak mengirim isi layar ke pihak ketiga.</string>
-
-    <string name="accessibility_service_label">Sentinel X Auto Trader</string>
-    <string name="accessibility_service_description">Sentinel X membaca layar aplikasi broker (MetaTrader 5 dan broker lain) untuk menampilkan harga dan posisi, mengeksekusi tombol atas perintah eksplisit Anda, serta merekam dan meniru pola trading manual Anda secara otomatis. Layanan ini tidak mengirim isi layar ke pihak ketiga.</string>
-
-    <string name="manual_trading_label">Manual Trade Learning</string>
-    <string name="mimic_rules_label">Mimic Rules Monitor</string>
+    <string name="accessibility_description">Layanan ini digunakan untuk mengotomatisasi trading di MetaTrader 5.</string>
 </resources>
